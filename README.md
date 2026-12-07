@@ -1,64 +1,84 @@
 # Smart Line Delete
 
-<img src="images/icon.png" alt="Smart Line Delete icon" width="128" height="128">
+**Delete the current line. Continue editing at the end of the previous one.**
 
-現在カーソルがある行を丸ごと削除し、直前の行の末尾へ移動する VS Code 拡張機能です。
+Smart Line Delete removes the entire line under your cursor and moves the cursor to the end of the previous line in VS Code.
 
-## インストール
+[日本語](https://github.com/tikusieg/smart-line-delete/blob/main/README.ja.md)
 
-VS Code の拡張機能ビューの「…」→「VSIX からのインストール…」で、`smart-line-delete-0.1.0.vsix` を選択してください。ソースからの作成方法は下記を参照してください。
+## Example
 
-## 使い方
+`|` marks the cursor position.
 
-デフォルトのキーボードショートカットは割り当てていません。次の手順で好きなキーを設定してください。
+Before:
 
-1. VS Code の「キーボード ショートカット」を開きます。
-2. `Smart Line Delete` を検索します。
-3. 「現在行を削除して前の行末へ移動」のキー割り当てを追加します。
-
-コマンドパレットから **Smart Line Delete: 現在行を削除して前の行末へ移動** を選んでも実行できます。
-
-行の先頭・途中・末尾のどこでも同じ動作です。折り返し表示されていても、改行で区切られた行全体を削除します。移動先は空白を含む実際の行末です。
-
-先頭行を削除した場合は、削除後の先頭行の先頭へ移動します。1行だけの場合は空の文書になります。最終行の削除では直前の改行も取り除きます。
-
-選択範囲がある場合は、その範囲のアクティブな端（カーソル側）の行だけを削除します。複数カーソルには対応していません。通常の「元に戻す」で削除を取り消せます。
-
-コマンド ID は `smartLineDelete.execute` です。`keybindings.json` で設定する場合は、割り当ての `when` に `editorTextFocus && !editorReadonly && !editorHasMultipleSelections` を指定すると、編集可能なエディターにカーソルが1つある場合に限定できます。
-
-## 開発
-
-このフォルダーを VS Code で開き、F5 で拡張機能の開発用ウィンドウを起動します。ビルドや依存パッケージのインストールは不要です。Node.js があれば `npm test` で行削除ロジックのテストを実行できます。
-
-```sh
-git clone https://github.com/tikusieg/smart-line-delete.git
-cd smart-line-delete
-npm test
+```text
+const first = 1;
+const un|used = 2;
+const last = 3;
 ```
 
-### VSIX の作成
+After:
 
-Node.js 22 以降で、次のコマンドを実行します。
-
-```sh
-npx @vscode/vsce package --no-dependencies
+```text
+const first = 1;|
+const last = 3;
 ```
 
-生成した VSIX は Git 管理から除外しています。配布する場合は GitHub Releases などに添付してください。
+The command works from anywhere on the line. With word wrap enabled, it deletes the entire logical line, even when it spans multiple screen lines.
 
-### 手動確認
+## Usage
 
-F5 で起動した開発用ウィンドウで、ショートカットを手動で設定します。折り返しを有効にした長い行の途中から実行し、行全体の削除と前の行末への移動を確認します。先頭行・最終行・空行・選択範囲がある場合と、元に戻す操作も確認してください。
+1. Open a file and place the cursor on the line you want to delete.
+2. Open the Command Palette (`Ctrl+Shift+P` on Windows / Linux, `Cmd+Shift+P` on macOS).
+3. Run **Smart Line Delete: 現在行を削除して前の行末へ移動**.
 
-### Marketplace への公開
+The command currently has a Japanese title. Search for **Smart Line Delete** to find it.
 
-`package.json` の `publisher` は `tikusieg` に設定しています。Marketplace に公開する前に、この Publisher ID を自分のアカウントで登録していることを確認してください。登録済みの ID が異なる場合は、その ID に変更してから VSIX を作り直してください。GitHub のユーザー名とは別の設定です。
+Use the standard Undo command to undo a deletion.
 
-## リンク
+## Keyboard shortcut
 
-- [GitHub リポジトリ](https://github.com/tikusieg/smart-line-delete)
-- [不具合報告](https://github.com/tikusieg/smart-line-delete/issues)
+No keyboard shortcut is assigned by default. Open **Keyboard Shortcuts**, search for **Smart Line Delete**, and assign your preferred key.
 
-## ライセンス
+Alternatively, add this entry to the array in `keybindings.json`:
 
-MIT License。詳細は [LICENSE](LICENSE) を参照してください。
+```json
+{
+  "key": "ctrl+alt+backspace",
+  "mac": "cmd+alt+backspace",
+  "command": "smartLineDelete.execute",
+  "when": "editorTextFocus && !editorReadonly && !editorHasMultipleSelections"
+}
+```
+
+This example assigns `Ctrl+Alt+Backspace` on Windows / Linux and `Cmd+Alt+Backspace` on macOS. Choose a different key if it conflicts with an existing shortcut.
+
+## Behavior
+
+| Situation | Result |
+| --- | --- |
+| Middle line or blank line | Deletes the line and moves to the end of the previous line, preserving its trailing whitespace. |
+| First line | Deletes the line and moves to the start of the new first line. |
+| Final line | Deletes the line and its preceding newline, then moves to the end of the previous line. |
+| Single-line document | Clears the line, leaving an empty document. |
+| Text selected | Deletes only the line at the active end of the selection (the cursor end). |
+| Multiple cursors or selections | Shows an informational message and leaves the document unchanged. |
+
+## Requirements
+
+VS Code 1.85.0 or later. No additional packages or configuration are required to use the extension.
+
+## Privacy
+
+The extension makes no network requests and sends no telemetry or source code to external services.
+
+## Support
+
+Report bugs or suggest improvements through [GitHub Issues](https://github.com/tikusieg/smart-line-delete/issues). For bug reports, include your VS Code version, OS, and steps to reproduce the issue. Remove confidential information from examples.
+
+For source code and build instructions, see the [GitHub repository](https://github.com/tikusieg/smart-line-delete) and [development guide (Japanese)](https://github.com/tikusieg/smart-line-delete/blob/main/CONTRIBUTING.md).
+
+## License
+
+[MIT License](https://github.com/tikusieg/smart-line-delete/blob/main/LICENSE)

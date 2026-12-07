@@ -1,6 +1,10 @@
-.vscode/**
-test/**
-*.vsix
-.vscodeignore
-.github/**
-.gitignore
+**
+!package.json
+!extension.js
+!line-edit.js
+!README.md
+!README.ja.md
+!CHANGELOG.md
+!LICENSE
+!images/
+!images/icon.png
